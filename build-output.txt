@@ -1,0 +1,52 @@
+
+> safarnama@0.1.0 build C:\Users\Kanwarveer\Programming\CP301\safarnama
+> next build
+
+▲ Next.js 16.1.6 (Turbopack)
+- Environments: .env
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.4s
+  Running TypeScript ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/21) ...
+  Generating static pages using 11 workers (5/21) 
+  Generating static pages using 11 workers (10/21) 
+  Generating static pages using 11 workers (15/21) 
+✓ Generating static pages using 11 workers (21/21) in 857.7ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin
+├ ƒ /api/admin/blogs
+├ ƒ /api/admin/stats
+├ ƒ /api/admin/users
+├ ƒ /api/auth/[...nextauth]
+├ ƒ /api/auth/register
+├ ƒ /api/blogs
+├ ƒ /api/blogs/[id]
+├ ƒ /api/notifications
+├ ƒ /api/trips
+├ ƒ /api/trips/[id]
+├ ƒ /api/trips/[id]/expenses
+├ ƒ /api/trips/[id]/members
+├ ƒ /api/trips/[id]/messages
+├ ƒ /api/trips/[id]/settlements
+├ ƒ /api/user/trips
+├ ○ /blogs
+├ ƒ /blogs/[id]
+├ ○ /blogs/new
+├ ○ /dashboard
+├ ○ /login
+├ ○ /profile
+├ ○ /register
+├ ○ /trips
+├ ƒ /trips/[id]
+└ ○ /trips/new
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

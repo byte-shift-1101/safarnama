@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  passwordHash  String?
+  image         String?
+  bio           String?
+  provider      String    @default("local")
+  isVerified    Boolean   @default(false)
+  role          String    @default("USER")
+  isSuspended   Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  organizedTrips Trip[]         @relation("TripOrganizer")
+  tripMembers    TripMember[]
+  messages       Message[]
+  expensesPaid   Expense[]      @relation("ExpensePaidBy")
+  expenseSplits  ExpenseSplit[]
+  settlementsFrom Settlement[]  @relation("SettlementFrom")
+  settlementsTo   Settlement[]  @relation("SettlementTo")
+  blogs          Blog[]
+  notifications  Notification[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Trip {
+  id              String    @id @default(cuid())
+  title           String
+  description     String?
+  destination     String?
+  visibility      String    @default("PUBLIC")
+  maxParticipants Int       @default(10)
+  startDate       DateTime?
+  endDate         DateTime?
+  coverImage      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relations
+  organizerId String
+  organizer   User         @relation("TripOrganizer", fields: [organizerId], references: [id])
+  members     TripMember[]
+  messages    Message[]
+  expenses    Expense[]
+  settlements Settlement[]
+  blogs       Blog[]
+
+  @@index([visibility])
+  @@index([startDate])
+  @@index([organizerId])
+}
+
+model TripMember {
+  id       String   @id @default(cuid())
+  status   String   @default("PENDING")
+  joinedAt DateTime @default(now())
+
+  tripId String
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, userId])
+  @@index([tripId])
+  @@index([userId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  type      String   @default("TEXT")
+  createdAt DateTime @default(now())
+
+  tripId   String
+  trip     Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  senderId String
+  sender   User   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, createdAt])
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  title     String
+  amount    Float
+  currency  String   @default("INR")
+  splitType String   @default("EQUAL")
+  createdAt DateTime @default(now())
+
+  tripId String
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  paidById String
+  paidBy   User   @relation("ExpensePaidBy", fields: [paidById], references: [id])
+
+  splits ExpenseSplit[]
+
+  @@index([tripId])
+}
+
+model ExpenseSplit {
+  id          String @id @default(cuid())
+  shareAmount Float
+
+  expenseId String
+  expense   Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@unique([expenseId, userId])
+}
+
+model Settlement {
+  id        String  @id @default(cuid())
+  amount    Float
+  isSettled Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  tripId     String
+  trip       Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  fromUserId String
+  fromUser   User   @relation("SettlementFrom", fields: [fromUserId], references: [id])
+  toUserId   String
+  toUser     User   @relation("SettlementTo", fields: [toUserId], references: [id])
+
+  @@index([tripId])
+}
+
+model Blog {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  tags      String?
+  isFlagged Boolean  @default(false)
+  isPublished Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tripId   String?
+  trip     Trip?   @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  authorId String
+  author   User    @relation(fields: [authorId], references: [id])
+
+  @@index([authorId])
+  @@index([isFlagged])
+}
+
+model Notification {
+  id      String   @id @default(cuid())
+  type    String
+  payload String
+  isRead  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
